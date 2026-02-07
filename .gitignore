@@ -1,0 +1,15 @@
+# Java
+*.class
+*.log
+
+# VS Code
+.vscode/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Build output
+out/
+bin/
+target/
