@@ -1,5 +1,9 @@
 package com.assignment3.hertzreservation.application;
 
+import com.assignment3.hertzreservation.dao.ProductDtoService;
+import com.assignment3.hertzreservation.dao.mongo.ProductMongoDtoServiceImpl;
+import com.assignment3.hertzreservation.dao.mysql.ProductMySQLDtoServiceImpl;
+import com.assignment3.hertzreservation.dao.mongo.ProductMongoDtoServiceImpl;
 import com.assignment3.hertzreservation.domain.enums.EmployeeRoleType;
 import com.assignment3.hertzreservation.domain.enums.PersonType;
 import com.assignment3.hertzreservation.domain.enums.LoyaltyMembershipLevel;
@@ -7,7 +11,6 @@ import com.assignment3.hertzreservation.domain.history.*;
 import com.assignment3.hertzreservation.domain.person.*;
 import com.assignment3.hertzreservation.domain.product.Product;
 import com.assignment3.hertzreservation.repository.CustomerRepository;
-import com.assignment3.hertzreservation.repository.ProductInventory;
 import com.assignment3.hertzreservation.service.*;
 
 import java.math.BigDecimal;
@@ -142,8 +145,6 @@ public class HertzReservationApplication {
                 continue;
             }
 
-            
-
             System.out.print("Reservation Start Date (YYYY-MM-DD): ");
             LocalDate startDate = LocalDate.parse(scanner.nextLine());
 
@@ -152,14 +153,16 @@ public class HertzReservationApplication {
 
             //filter products
 
-            List<Product> inventory = ProductInventory.loadInventory();
-            ProductEligibilityService productService = new ProductEligibilityService();
+            ProductDtoService productDtoService = new ProductMySQLDtoServiceImpl();
+            //ProductDtoService productDtoService = new ProductMongoDtoServiceImpl();
+
+            ProductEligibilityService productService =
+                    new ProductEligibilityService(productDtoService);
 
             List<Product> eligibleProducts = productService.getEligibleProducts(
                     person,
                     startDate,
-                    endDate,
-                    inventory);
+                    endDate);
 
             if (eligibleProducts.isEmpty()) {
                 System.out.println("No vehicles available");
@@ -173,7 +176,7 @@ public class HertzReservationApplication {
             //display products
 
             System.out.println("\nEligible Products:");
-            System.out.println("ID | CATEGORY | SIZE | TYPE | DRIVE | DURATION | BASE PRICE");
+            System.out.println("ID | CATEGORY | SIZE | TYPE | DRIVE | DURATION | FINAL PRICE");
 
             for (Product product : eligibleProducts) {
 
@@ -221,7 +224,7 @@ public class HertzReservationApplication {
             BigDecimal totalPrice = selectedProduct.getPrice()
                     .multiply(BigDecimal.valueOf(numberOfDays));
 
-          //loyalty tier calculation
+            //loyalty tier calculation
 
             if (person instanceof Customer customer) {
 
